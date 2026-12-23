@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy-600: #2a4390;
+  --color-navy-700: #1f3170;
+  --color-navy-800: #172452;
+  --color-navy-900: #0d1636;
+  --color-navy-950: #070c20;
+  --color-gold: #ffd84a;
+  --color-gold-soft: #ffe68a;
+  --font-display: var(--font-fredoka), system-ui, sans-serif;
+  --font-sans: var(--font-nunito), system-ui, sans-serif;
+}
+
+html { color-scheme: dark; background: var(--color-navy-950); }
+body { background: linear-gradient(var(--color-navy-950), var(--color-navy-900) 60%); color: #f8fafc; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 500; text-wrap: balance; }
+
+:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 3px; }
+button:not(:disabled), select, summary { cursor: pointer; }
+
+@layer components {
+  .btn-gold, .btn-quiet { @apply inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3 font-bold transition active:scale-95 disabled:opacity-40; }
+  .btn-gold { @apply bg-gold text-navy-950 hover:bg-gold-soft; }
+  .btn-quiet { @apply bg-white/10 text-white hover:bg-white/20; }
+  .panel { @apply rounded-3xl border border-white/10 bg-navy-800; }
+}
+
+/* Flip card */
+.flip { perspective: 1200px; }
+.flip-inner { display: grid; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.2, .7, .2, 1); }
+.flip-inner > * { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip-back, .flipped { transform: rotateY(180deg); }
+
+/* Constellation lines draw themselves */
+.draw line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .5s ease-out forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.shake { animation: shake .15s 2; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+}
