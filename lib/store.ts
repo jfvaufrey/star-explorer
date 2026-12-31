@@ -12,7 +12,13 @@ export interface Profile {
   best: Record<string, number>
 }
 export interface Score { name: string; score: number; mode: string; date: string }
-interface Root { player: string; profiles: Record<string, Profile>; scores: Score[] }
+interface Root {
+  player: string
+  /** Player names whose scores may go on the worldwide board */
+  sharing?: string[]
+  profiles: Record<string, Profile>
+  scores: Score[]
+}
 
 const KEY = 'star_explorer_v1'
 const EMPTY_PROFILE: Profile = { learned: [], lessons: {}, badges: [], streak: { count: 0, last: '' }, daily: null, best: {} }
@@ -46,9 +52,11 @@ function subscribe(l: () => void) {
 const slot = (name: string) => `p:${name.trim().toLowerCase()}`
 const profileOf = (r: Root): Profile => ({ ...EMPTY_PROFILE, ...r.profiles[slot(r.player)] })
 
+const isSharing = (r: Root) => !!r.player && !!r.sharing?.includes(slot(r.player))
+
 export function useStore() {
   const root = useSyncExternalStore(subscribe, read, () => EMPTY)
-  return { player: root.player, profile: profileOf(root), scores: root.scores }
+  return { player: root.player, profile: profileOf(root), scores: root.scores, sharing: isSharing(root) }
 }
 
 /** False on the server and during the first paint, true once saved progress is readable. */
@@ -109,9 +117,16 @@ function update(change: (p: Profile) => Profile, extraBadges: string[] = [], sco
     ? [...root.scores, { ...score, name: root.player || 'Guest', date: today }].sort((a, b) => b.score - a.score).slice(0, 200)
     : root.scores
   write({ ...root, profiles: { ...root.profiles, [slot(root.player)]: p }, scores })
+  if (score && score.score > 0 && isSharing(root)) {
+    // Fire and forget: the score is already safe on this device.
+    fetch('/api/leaderboard', {
+      method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: root.player, score: score.score, mode: score.mode }),
+    }).catch(() => {})
+  }
 }
 
-export function setPlayer(name: string) {
+export function setPlayer(name: string, share: boolean) {
   const root = read()
   const player = name.trim().slice(0, 20)
   const profiles = { ...root.profiles }
@@ -122,7 +137,8 @@ export function setPlayer(name: string) {
     delete profiles[slot('')]
     scores = scores.map(s => (s.name === 'Guest' ? { ...s, name: player } : s))
   }
-  write({ player, profiles, scores })
+  const others = (root.sharing ?? []).filter(s => s !== slot(player))
+  write({ player, profiles, scores, sharing: share && player ? [...others, slot(player)] : others })
 }
 
 export function finishLesson(key: string, known: string[], learning: string[], total: number) {

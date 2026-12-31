@@ -7,9 +7,9 @@ A fun way for kids to learn the stars. Sister site of [Flag Explorer](https://fl
 - **Games**: Connect the Stars, Star Match, Speed Round, Star Dash
 - **Tonight's Sky**: which constellations are up, and where to look, for a place, date and time
 - **Challenges**: five daily questions, streaks and 15 badges
-- **Leaderboard**: best scores on this device
+- **Leaderboard**: worldwide, and on this device
 
-Progress is saved in the browser. There are no accounts and no server.
+Progress is saved in the browser and there are no accounts. If a player turns on sharing, their nickname and best score per game go to a Neon Postgres database (`DATABASE_URL`).
 
 ## Run it
 

@@ -50,4 +50,10 @@ for (const c of collections) {
   }
 }
 assert.deepEqual(makeQuiz(collections[9].items.map(k => getItem(k)), 5, seeded('2026-12-23')), makeQuiz(collections[9].items.map(k => getItem(k)), 5, seeded('2026-12-23')))
+const { cleanName, checkScore, MODES } = await import('../lib/world.ts')
+for (const n of ['Nova', 'Zoé 7', 'Star-Kid', '星星', 'O’Neil']) assert.equal(cleanName(n), n)
+for (const n of ['', '   ', '--', 'a@b.co', 'www.x.com', 'http://x', '0612345678', '<b>x</b>', 'x'.repeat(21), 5, null]) assert.equal(cleanName(n), null, String(n))
+assert.deepEqual(checkScore({ name: ' Nova ', score: 500, mode: 'Daily Challenge' }), { name: 'Nova', score: 500, mode: 'Daily Challenge' })
+for (const bad of [null, 'x', {}, { name: 'N', score: 501, mode: 'Daily Challenge' }, { name: 'N', score: 1.5, mode: 'Star Match' }, { name: 'N', score: '9', mode: 'Star Match' }, { name: 'N', score: 9, mode: 'toString' }]) assert.equal(checkScore(bad), null)
+for (const c of collections) assert.ok(MODES[`Quiz: ${c.name}`] >= Math.min(12, c.items.length) * 150)
 console.log(`ok: sky maths, time zones, and ${n} generated questions`)
