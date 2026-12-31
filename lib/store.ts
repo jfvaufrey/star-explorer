@@ -133,6 +133,9 @@ export function markWelcomed() {
   if (!root.welcomed) write({ ...root, welcomed: true })
 }
 
+/** Has this name, on this device, chosen to be on the worldwide board? */
+export const sharesScores = (name: string) => !!name.trim() && !!read().sharing?.includes(slot(name))
+
 export function setPlayer(name: string, share: boolean) {
   const root = read()
   const player = name.trim().slice(0, 20)
