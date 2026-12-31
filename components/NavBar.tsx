@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
+import { SISTER } from '@/components/SisterSite'
 import { markWelcomed, setPlayer, sharesScores, useReady, useStore } from '@/lib/store'
 
 const links = [
@@ -82,7 +83,10 @@ export function NavBar() {
           <button type="button" aria-expanded={open} aria-label="Menu" onClick={() => { setPlayerMenu(false); setOpen(!open) }} className="size-10 rounded-xl text-xl hover:bg-white/10 lg:hidden">{open ? '✕' : '☰'}</button>
         </div>
       </div>
-      {open && <nav aria-label="Main" className="grid gap-1 border-t border-white/10 p-3 lg:hidden">{items}</nav>}
+      {open && <nav aria-label="Main" className="grid gap-1 border-t border-white/10 p-3 lg:hidden">
+        {items}
+        <a href={SISTER.url} className="mt-1 rounded-xl border border-white/15 px-3 py-2 font-bold text-gold hover:bg-white/10">🌍 {SISTER.name}</a>
+      </nav>}
 
       <dialog ref={dialog} id="player-dialog" onClose={() => { markWelcomed(); setFormKey(k => k + 1); shareTouched.current = false }} aria-labelledby="who" className="m-auto w-[min(24rem,calc(100vw-2rem))] rounded-3xl border border-white/15 bg-navy-800 p-7 text-white backdrop:bg-navy-950/80">
         <form ref={form} key={formKey} method="dialog" onSubmit={e => {

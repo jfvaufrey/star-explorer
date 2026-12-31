@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { CollectionGrid } from '@/components/CollectionGrid'
 import { Figure } from '@/components/Figure'
 import { HomeStats } from '@/components/HomeStats'
+import { SisterCard } from '@/components/SisterSite'
 
 export default function Home() {
   return (
@@ -21,6 +22,7 @@ export default function Home() {
         </figure>
       </section>
       <HomeStats />
+      <SisterCard />
       <section className="mt-12">
         <h2 className="mb-1 text-3xl">Explore the sky</h2>
         <p className="mb-5 text-white/75">Seasons are for the northern half of the world. In the south, winter stars shine in summer!</p>
