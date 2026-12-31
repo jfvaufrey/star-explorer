@@ -1,5 +1,7 @@
 # Star Explorer
 
+**https://star-explorer.org**
+
 A fun way for kids to learn the stars. Sister site of [Flag Explorer](https://flag-explorer.org/).
 
 - **Learn**: flip cards for all 88 constellations and 24 bright stars, in short lessons with quick checks
