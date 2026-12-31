@@ -14,6 +14,8 @@ export interface Profile {
 export interface Score { name: string; score: number; mode: string; date: string }
 interface Root {
   player: string
+  /** The welcome window has been answered or skipped on this device */
+  welcomed?: boolean
   /** Player names whose scores may go on the worldwide board */
   sharing?: string[]
   profiles: Record<string, Profile>
@@ -56,7 +58,7 @@ const isSharing = (r: Root) => !!r.player && !!r.sharing?.includes(slot(r.player
 
 export function useStore() {
   const root = useSyncExternalStore(subscribe, read, () => EMPTY)
-  return { player: root.player, profile: profileOf(root), scores: root.scores, sharing: isSharing(root) }
+  return { player: root.player, profile: profileOf(root), scores: root.scores, sharing: isSharing(root), welcomed: !!root.welcomed || !!root.player }
 }
 
 /** False on the server and during the first paint, true once saved progress is readable. */
@@ -126,6 +128,11 @@ function update(change: (p: Profile) => Profile, extraBadges: string[] = [], sco
   }
 }
 
+export function markWelcomed() {
+  const root = read()
+  if (!root.welcomed) write({ ...root, welcomed: true })
+}
+
 export function setPlayer(name: string, share: boolean) {
   const root = read()
   const player = name.trim().slice(0, 20)
@@ -138,7 +145,7 @@ export function setPlayer(name: string, share: boolean) {
     scores = scores.map(s => (s.name === 'Guest' ? { ...s, name: player } : s))
   }
   const others = (root.sharing ?? []).filter(s => s !== slot(player))
-  write({ player, profiles, scores, sharing: share && player ? [...others, slot(player)] : others })
+  write({ ...root, player, profiles, scores, sharing: share && player ? [...others, slot(player)] : others })
 }
 
 export function finishLesson(key: string, known: string[], learning: string[], total: number) {

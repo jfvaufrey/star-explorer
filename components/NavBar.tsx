@@ -1,8 +1,8 @@
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useRef, useState } from 'react'
-import { setPlayer, useReady, useStore } from '@/lib/store'
+import { useEffect, useRef, useState } from 'react'
+import { markWelcomed, setPlayer, useReady, useStore } from '@/lib/store'
 
 const links = [
   { href: '/learn/famous', base: '/learn', label: 'Learn' },
@@ -15,10 +15,15 @@ const links = [
 
 export function NavBar() {
   const path = usePathname()
-  const { player, sharing } = useStore()
+  const { player, sharing, welcomed } = useStore()
   const ready = useReady()
   const [open, setOpen] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
+  const firstVisit = ready && !welcomed
+
+  useEffect(() => {
+    if (firstVisit && !dialog.current?.open) dialog.current?.showModal()
+  }, [firstVisit])
 
   const items = links.map(l => {
     const on = path.startsWith(l.base)
@@ -46,21 +51,21 @@ export function NavBar() {
       </div>
       {open && <nav aria-label="Main" className="grid gap-1 border-t border-white/10 p-3 lg:hidden">{items}</nav>}
 
-      <dialog ref={dialog} id="player-dialog" aria-labelledby="who" className="m-auto w-[min(24rem,calc(100vw-2rem))] rounded-3xl border border-white/15 bg-navy-800 p-7 text-white backdrop:bg-navy-950/80">
+      <dialog ref={dialog} id="player-dialog" onClose={markWelcomed} aria-labelledby="who" className="m-auto w-[min(24rem,calc(100vw-2rem))] rounded-3xl border border-white/15 bg-navy-800 p-7 text-white backdrop:bg-navy-950/80">
         <form method="dialog" onSubmit={e => {
           const f = new FormData(e.currentTarget)
           setPlayer(String(f.get('name') ?? ''), f.has('share'))
         }}>
-          <h2 id="who" className="mb-1 text-2xl">Who is exploring?</h2>
-          <label htmlFor="name" className="mb-4 block text-white/75">Each name keeps its own progress on this device. Use a nickname, not your real name.</label>
-          <input id="name" name="name" key={player} defaultValue={player} maxLength={20} autoComplete="off" className="mb-4 w-full rounded-2xl border border-white/20 bg-navy-950 px-4 py-3 text-lg" />
+          <h2 id="who" className="mb-1 text-2xl">{firstVisit ? 'Welcome, explorer!' : 'Who is exploring?'}</h2>
+          <label htmlFor="name" className="mb-4 block text-white/75">{firstVisit ? 'What should we call you? ' : 'Each name keeps its own progress on this device. '}Use a nickname, not your real name.</label>
+          <input id="name" name="name" required={firstVisit} key={player} defaultValue={player} maxLength={20} autoComplete="off" className="mb-4 w-full rounded-2xl border border-white/20 bg-navy-950 px-4 py-3 text-lg" />
           <label className="mb-5 flex items-start gap-3">
             <input type="checkbox" name="share" key={player + sharing} defaultChecked={player ? sharing : false} className="mt-1 size-5 shrink-0 accent-gold" />
             <span>Show my nickname and best scores on the worldwide leaderboard. Everyone can see it.</span>
           </label>
           <div className="flex gap-3">
-            <button type="submit" className="btn-gold flex-1">Save</button>
-            <button type="button" onClick={() => dialog.current?.close()} className="btn-quiet">Cancel</button>
+            <button type="submit" className="btn-gold flex-1">{firstVisit ? 'Start exploring' : 'Save'}</button>
+            <button type="button" onClick={() => dialog.current?.close()} className="btn-quiet">{firstVisit ? 'Skip for now' : 'Cancel'}</button>
           </div>
         </form>
       </dialog>
