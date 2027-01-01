@@ -1,3 +1,4 @@
+import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Fredoka, Nunito } from 'next/font/google'
 import './globals.css'
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <p className="mb-5"><a className="btn-quiet inline-block text-base text-white" href={SISTER.url}>🌍 Visit our sister site, {SISTER.name}</a></p>
           <p>Star Explorer. Star positions from the <a className="underline hover:text-white" href="https://github.com/ofrohn/d3-celestial">d3-celestial</a> catalogue by Olaf Frohn.</p>
         </footer>
+        <Analytics />
       </body>
     </html>
   )
