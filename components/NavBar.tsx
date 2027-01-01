@@ -26,10 +26,12 @@ export function NavBar() {
   // A new key gives a fresh form, so a cancelled name or tick is never left behind.
   const [formKey, setFormKey] = useState(0)
   const firstVisit = ready && !welcomed
+  // Let people read the privacy page before they answer the welcome window.
+  const askName = firstVisit && path !== '/privacy'
 
   useEffect(() => {
-    if (firstVisit && !dialog.current?.open) dialog.current?.showModal()
-  }, [firstVisit])
+    if (askName && !dialog.current?.open) dialog.current?.showModal()
+  }, [askName])
 
   useEffect(() => {
     if (!playerMenu) return
@@ -100,10 +102,11 @@ export function NavBar() {
             const share = form.current?.elements.namedItem('share') as HTMLInputElement | null
             if (share && !shareTouched.current) share.checked = sharesScores(e.target.value)
           }} className="mb-4 w-full rounded-2xl border border-white/20 bg-navy-950 px-4 py-3 text-lg" />
-          <label className="mb-5 flex items-start gap-3">
+          <label className="mb-2 flex items-start gap-3">
             <input type="checkbox" name="share" onChange={() => { shareTouched.current = true }} key={player + sharing} defaultChecked={player ? sharing : false} className="mt-1 size-5 shrink-0 accent-gold" />
             <span>Show my nickname and best scores on the worldwide leaderboard. Everyone can see it.</span>
           </label>
+          <p className="mb-5 pl-8 text-sm"><a href="/privacy" target="_blank" className="text-gold underline">What we save (privacy)</a></p>
           <div className="flex gap-3">
             <button type="submit" className="btn-gold flex-1">{firstVisit ? 'Start exploring' : 'Save'}</button>
             <button type="button" onClick={() => dialog.current?.close()} className="btn-quiet">{firstVisit ? 'Skip for now' : 'Cancel'}</button>
